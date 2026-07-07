@@ -6,6 +6,14 @@ import { getEvolutionStage } from "./lib/evolution";
 import { PokemonData } from "./types/PokemonData";
 import { GuessRecord } from "./types/GuessRecord";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 
 import {
   CircleX,
@@ -36,7 +44,7 @@ export default function Home() {
   const [guessInput, setGuessInput] = useState("");
   const [guesses, setGuesses] = useState<GuessRecord[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSecretDetails, setShowSecretDetails] = useState(false);
+  const [isSuggestionsVisible, setIsSuggestionsVisible] = useState(false);
 
   const fetchPokemonProfile = async (
     nameOrId: string,
@@ -124,13 +132,14 @@ export default function Home() {
     void fetchPokemonNames();
   }, []);
 
-  const filteredSuggestions = guessInput.trim()
-    ? pokemonNames
-        .filter((name) =>
-          name.toLowerCase().includes(guessInput.trim().toLowerCase()),
-        )
-        .slice(0, 8)
-    : [];
+  const filteredSuggestions =
+    guessInput.trim() && isSuggestionsVisible
+      ? pokemonNames
+          .filter((name) =>
+            name.toLowerCase().includes(guessInput.trim().toLowerCase()),
+          )
+          .slice(0, 8)
+      : [];
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -216,7 +225,7 @@ export default function Home() {
         heightComparison: `${heightComparison}`,
       };
 
-      setGuesses((previousGuesses) => [...previousGuesses, newGuess]);
+      setGuesses((previousGuesses) => [newGuess, ...previousGuesses]);
       setGuessInput("");
     } catch (error) {
       console.error("Error comparing guess:", error);
@@ -226,66 +235,79 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-8">
-      <h1>Pokédle</h1>
-      <button
-        type="button"
-        onClick={() => setShowSecretDetails((current) => !current)}
-        className="mb-4">
-        {showSecretDetails ? "Hide secret details" : "Reveal secret details"}
-      </button>
-      {showSecretDetails && (
-        <div className="mb-4">
-          <p>
-            Types: {pokemonData.type1 ? `${pokemonData.type1}` : "Loading..."}
-            {pokemonData.type2 ? ` / ${pokemonData.type2}` : ""}
-          </p>
-          <p>Height: {pokemonData.heightInFeetAndInches}</p>
-          <p>Weight: {pokemonData.weightInPounds}</p>
-          <p>Highest base stat: {pokemonData.highestBaseStat}</p>
-          <p>Generation: {pokemonData.generation}</p>
-          <p>Stage: {pokemonData.evolutionStage}</p>
-          <p>
-            Can still evolve: {pokemonData.canStillEvolve ? "true" : "false"}
-          </p>
-        </div>
-      )}
-
+    <main className="min-h-screen p-8 max-w-screen flex flex-col items-center justify-start">
+      <h1 className="text-3xl font-bold mb-4">Pokédle</h1>
       <form onSubmit={handleSubmit} className="mt-6">
         <label htmlFor="pokemon-guess" className="block mb-2">
           Guess the Pokémon
         </label>
-        <input
-          id="pokemon-guess"
-          type="text"
-          value={guessInput}
-          onChange={(event) => setGuessInput(event.target.value)}
-          placeholder="Start typing a Pokémon name"
-          autoComplete="off"
-          className="w-70 p-2"
-        />
-        {filteredSuggestions.length > 0 && (
-          <ul className="list-none p-0 mt-1 border border-gray-300 w-70">
-            {filteredSuggestions.map((name) => (
-              <li key={name}>
-                <button
-                  type="button"
-                  onClick={() => setGuessInput(name)}
-                  className="w-full text-left p-2 border-0 bg-transparent cursor-pointer">
-                  {name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button type="submit" disabled={isSubmitting} className="mt-3">
-          {isSubmitting ? "Checking..." : "Submit Guess"}
-        </button>
+        <div className="flex items-start gap-2">
+          <div className="w-70">
+            <Combobox
+              value={guessInput}
+              inputValue={guessInput}
+              open={isSuggestionsVisible}
+              onOpenChange={setIsSuggestionsVisible}
+              onValueChange={(value) => {
+                const nextValue = value ?? "";
+                setGuessInput(nextValue);
+                setIsSuggestionsVisible(false);
+              }}
+              onInputValueChange={(value) => {
+                setGuessInput(value);
+                setIsSuggestionsVisible(value.trim().length > 0);
+              }}>
+              <ComboboxInput
+                id="pokemon-guess"
+                placeholder="Start typing a Pokémon name"
+                autoComplete="off"
+                className="w-full"
+                onFocus={() => {
+                  if (guessInput.trim()) {
+                    setIsSuggestionsVisible(true);
+                  }
+                }}
+                onBlur={() => setIsSuggestionsVisible(false)}
+              />
+              {filteredSuggestions.length > 0 ? (
+                <ComboboxContent>
+                  <ComboboxList>
+                    {filteredSuggestions.map((name) => (
+                      <ComboboxItem key={name} value={name}>
+                        {name}
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                </ComboboxContent>
+              ) : (
+                <ComboboxContent>
+                  <ComboboxList>
+                    {[
+                      "eevee",
+                      "lucario",
+                      "gardevoir",
+                      "dragonite",
+                      "pikachu",
+                      "charizard",
+                    ].map((name) => (
+                      <ComboboxItem key={name} value={name}>
+                        {name}
+                      </ComboboxItem>
+                    ))}
+                  </ComboboxList>
+                </ComboboxContent>
+              )}
+            </Combobox>
+          </div>
+          <Button type="submit" disabled={isSubmitting} className="mt-0">
+            {isSubmitting ? "Checking..." : "Submit Guess"}
+          </Button>
+        </div>
       </form>
 
       {guesses.length > 0 && (
-        <div className="mt-6">
-          <h2>Previous guesses</h2>
+        <div className="mt-6 w-full">
+          <h2 className="text-2xl font-bold mb-4">Previous Guesses</h2>
           <div className="flex flex-col gap-4">
             {guesses.map((guess, index) => {
               const cards = [
