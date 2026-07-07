@@ -23,6 +23,8 @@ import {
   ArrowBigUp,
 } from "lucide-react";
 
+import { motion } from "motion/react";
+
 const initialPokemonData: PokemonData = {
   name: "",
   type1: null,
@@ -235,7 +237,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-8 max-w-screen flex flex-col items-center justify-start">
+    <main className="min-h-screen p-8 max-w-screen flex flex-col justify-start">
       <h1 className="text-3xl font-bold mb-4">Pokédle</h1>
       <form onSubmit={handleSubmit} className="mt-6">
         <label htmlFor="pokemon-guess" className="block mb-2">
@@ -309,7 +311,7 @@ export default function Home() {
         <div className="mt-6 w-full">
           <h2 className="text-2xl font-bold mb-4">Previous Guesses</h2>
           <div className="flex flex-col gap-4">
-            {guesses.map((guess, index) => {
+            {guesses.map((guess) => {
               const cards = [
                 {
                   label: "Pokemon",
@@ -317,7 +319,7 @@ export default function Home() {
                     <img
                       src={guess.imageUrl}
                       alt={guess.name}
-                      className="w-22 h-22"
+                      className="w-22 h-22 aspect-square object-contain"
                     />
                   ) : (
                     "-"
@@ -331,7 +333,7 @@ export default function Home() {
                     <img
                       src={"/icons/" + guess.type1Guess + ".svg"}
                       alt={guess.type1Guess}
-                      className="w-22 h-22"
+                      className="w-22 h-22 drop-shadow-sm drop-shadow-neutral-950"
                     />
                   ),
                   correct: guess.type1Correct,
@@ -346,7 +348,7 @@ export default function Home() {
                       <img
                         src={"/icons/" + guess.type2Guess + ".svg"}
                         alt={guess.type2Guess}
-                        className="w-22 h-22"
+                        className="w-22 h-22 drop-shadow-sm drop-shadow-neutral-950"
                       />
                     ),
                   correct: guess.type2Correct,
@@ -355,9 +357,9 @@ export default function Home() {
                 {
                   label: "Evo Stage",
                   value: guess.evolutionStageCorrect ? (
-                    <CircleCheck className="w-22 h-22" />
+                    <CircleCheck className="w-18 h-18" />
                   ) : (
-                    <CircleX className="w-22 h-22" />
+                    <CircleX className="w-18 h-18" />
                   ),
                   correct: guess.evolutionStageCorrect,
                   subtext: guess.evolutionStageGuess,
@@ -365,9 +367,9 @@ export default function Home() {
                 {
                   label: "Can Evolve",
                   value: guess.canStillEvolveCorrect ? (
-                    <CircleCheck className="w-22 h-22" />
+                    <CircleCheck className="w-18 h-18" />
                   ) : (
-                    <CircleX className="w-22 h-22" />
+                    <CircleX className="w-18 h-18" />
                   ),
                   correct: guess.canStillEvolveCorrect,
                   subtext: guess.canStillEvolveGuess,
@@ -375,9 +377,9 @@ export default function Home() {
                 {
                   label: "Highest Stat",
                   value: guess.baseStatCorrect ? (
-                    <CircleCheck className="w-22 h-22" />
+                    <CircleCheck className="w-18 h-18" />
                   ) : (
-                    <CircleX className="w-22 h-22" />
+                    <CircleX className="w-18 h-18" />
                   ),
                   correct: guess.baseStatCorrect,
                   subtext: guess.baseStatGuess,
@@ -385,11 +387,11 @@ export default function Home() {
                 {
                   label: "Generation",
                   value: guess.generationCorrect ? (
-                    <CircleCheck className="w-22 h-22" />
+                    <CircleCheck className="w-18 h-18" />
                   ) : guess.generationComparison === "higher" ? (
-                    <ArrowBigUp className="w-22 h-22" />
+                    <ArrowBigUp className="w-18 h-18" />
                   ) : (
-                    <ArrowBigDown className="w-22 h-22" />
+                    <ArrowBigDown className="w-18 h-18" />
                   ),
                   correct: guess.generationCorrect,
                   subtext: guess.generationGuess,
@@ -397,11 +399,11 @@ export default function Home() {
                 {
                   label: "Height",
                   value: guess.heightCorrect ? (
-                    <CircleCheck className="w-22 h-22" />
+                    <CircleCheck className="w-18 h-18" />
                   ) : guess.heightComparison === "taller" ? (
-                    <ArrowBigUp className="w-22 h-22" />
+                    <ArrowBigUp className="w-18 h-18" />
                   ) : (
-                    <ArrowBigDown className="w-22 h-22" />
+                    <ArrowBigDown className="w-18 h-18" />
                   ),
                   correct: guess.heightCorrect,
                   subtext: guess.heightGuess,
@@ -409,11 +411,11 @@ export default function Home() {
                 {
                   label: "Weight",
                   value: guess.weightCorrect ? (
-                    <CircleCheck className="w-22 h-22" />
+                    <CircleCheck className="w-18 h-18" />
                   ) : guess.weightComparison === "heavier" ? (
-                    <ArrowBigUp className="w-22 h-22" />
+                    <ArrowBigUp className="w-18 h-18" />
                   ) : (
-                    <ArrowBigDown className="w-22 h-22" />
+                    <ArrowBigDown className="w-18 h-18" />
                   ),
                   correct: guess.weightCorrect,
                   subtext: guess.weightGuess,
@@ -421,31 +423,40 @@ export default function Home() {
               ];
 
               return (
-                <div key={`${guess.name}-${index}`}>
-                  <div className="flex gap-3 overflow-x-auto pb-2">
-                    {cards.map((card) => (
-                      <Card
-                        key={card.label}
-                        className="w-36 shrink-0 flex flex-col justify-start p-2"
-                        style={{
-                          backgroundColor: card.correct ? "#068e4a" : "#f84c4c",
-                          borderColor: card.correct ? "#068e4a" : "#f84c4c",
-                          color: "white",
-                        }}>
-                        <CardContent className="flex flex-col h-fill items-center justify-center text-center gap-1.5">
-                          <strong className="text-xs uppercase">
-                            {card.label}
-                          </strong>
-                          <div className="text-sm leading-relaxed">
-                            {card.value}
-                          </div>
-                          {card.subtext && (
-                            <strong className="text-xs mt-1 uppercase">
-                              {card.subtext}
+                <div key={guess.name}>
+                  <div className="flex gap-3 overflow-x-auto overflow-y-hidden pb-2">
+                    {cards.map((card, index) => (
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                        className="h-46"
+                        key={`${card.label}-${guess.name}`}>
+                        <Card
+                          key={`${card.label}-${guess.name}`}
+                          className="h-full w-28 shrink-0 flex flex-col justify-start p-2"
+                          style={{
+                            backgroundColor: card.correct
+                              ? "#068e4a"
+                              : "#f84c4c",
+                            borderColor: card.correct ? "#068e4a" : "#f84c4c",
+                            color: "white",
+                          }}>
+                          <CardContent className="flex h-full flex-col items-center justify-center text-center gap-1.5">
+                            <strong className="text-xs uppercase">
+                              {card.label}
                             </strong>
-                          )}
-                        </CardContent>
-                      </Card>
+                            <div className="text-sm leading-relaxed">
+                              {card.value}
+                            </div>
+                            {card.subtext && (
+                              <strong className="text-xs mt-1 uppercase">
+                                {card.subtext}
+                              </strong>
+                            )}
+                          </CardContent>
+                        </Card>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
