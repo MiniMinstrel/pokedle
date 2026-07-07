@@ -3,33 +3,17 @@
 import { FormEvent, useEffect, useState } from "react";
 import { getEvolutionStage } from "./lib/evolution";
 
-type PokemonData = {
-  name: string;
-  type1: string | null;
-  type2: string | null;
-  evolutionStage: string;
-  canStillEvolve: boolean;
-  height: number;
-  heightInFeetAndInches: string;
-  weightInPounds: string;
-  highestBaseStat: string;
-  generation: number;
-  imageUrl: string;
-};
+import { PokemonData } from "./types/PokemonData";
+import { GuessRecord } from "./types/GuessRecord";
+import { Card, CardContent } from "@/components/ui/card";
 
-type GuessRecord = {
-  name: string;
-  isCorrect: boolean;
-  imageUrl: string;
-  type1Comparison: string;
-  type2Comparison: string;
-  evolutionStageComparison: string;
-  canStillEvolveComparison: string;
-  baseStatComparison: string;
-  generationComparison: string;
-  heightComparison: string;
-  weightComparison: string;
-};
+import {
+  CircleX,
+  CircleCheck,
+  Ban,
+  ArrowBigDown,
+  ArrowBigUp,
+} from "lucide-react";
 
 const initialPokemonData: PokemonData = {
   name: "",
@@ -51,7 +35,6 @@ export default function Home() {
   const [pokemonNames, setPokemonNames] = useState<string[]>([]);
   const [guessInput, setGuessInput] = useState("");
   const [guesses, setGuesses] = useState<GuessRecord[]>([]);
-  const [feedback, setFeedback] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSecretDetails, setShowSecretDetails] = useState(false);
 
@@ -104,7 +87,10 @@ export default function Home() {
       weightInPounds: `${weightInPounds} lbs`,
       highestBaseStat: highestBaseStat.stat.name,
       generation,
-      imageUrl: pokemon.sprites.other?.showdown?.front_default || "",
+      imageUrl:
+        pokemon.sprites.other?.showdown?.front_default ||
+        pokemon.sprites.front_default ||
+        "",
     };
   };
 
@@ -149,24 +135,17 @@ export default function Home() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!pokemonData.name) {
-      setFeedback("The secret Pokémon is still loading.");
-      return;
-    }
-
     const normalizedGuess = guessInput.trim().toLowerCase();
     const exactMatch = pokemonNames.find(
       (name) => name.toLowerCase() === normalizedGuess,
     );
 
     if (!exactMatch) {
-      setFeedback("Please choose a Pokémon from the list.");
       return;
     }
 
     const alreadyGuessed = guesses.some((guess) => guess.name === exactMatch);
     if (alreadyGuessed) {
-      setFeedback("You already guessed that Pokémon.");
       return;
     }
 
@@ -214,50 +193,49 @@ export default function Home() {
         name: guessedPokemon.name,
         isCorrect,
         imageUrl: guessedPokemon.imageUrl,
-        canStillEvolveComparison: `${canStillEvolveMatch ? "correct" : "wrong"} (${guessedPokemon.canStillEvolve ? "true" : "false"})`,
-        weightComparison: `${weightComparison} (${guessedPokemon.weightInPounds})`,
-        type1Comparison: `${type1Match ? "correct" : "wrong"} (${formatType(guessedPokemon.type1)})`,
-        type2Comparison: `${type2Match ? "correct" : "wrong"} (${formatType(guessedPokemon.type2)})`,
-        evolutionStageComparison: `${evolutionStageMatch ? "correct" : "wrong"} (${guessedPokemon.evolutionStage})`,
-        baseStatComparison: `${baseStatMatch ? "correct" : "wrong"} (${guessedPokemon.highestBaseStat})`,
-        generationComparison: `${generationComparison} (${guessedPokemon.generation})`,
-        heightComparison: `${heightComparison} (${guessedPokemon.heightInFeetAndInches})`,
+        type1Correct: type1Match,
+        type2Correct: type2Match,
+        evolutionStageCorrect: evolutionStageMatch,
+        canStillEvolveCorrect: canStillEvolveMatch,
+        baseStatCorrect: baseStatMatch,
+        generationCorrect: guessedPokemon.generation === pokemonData.generation,
+        heightCorrect: guessedPokemon.height === pokemonData.height,
+        weightCorrect:
+          parseFloat(guessedPokemon.weightInPounds) ===
+          parseFloat(pokemonData.weightInPounds),
+        canStillEvolveGuess: `${guessedPokemon.canStillEvolve ? "Can evolve" : "Cannot evolve"}`,
+        weightGuess: `${weightComparison} (${guessedPokemon.weightInPounds})`,
+        weightComparison: `${weightComparison}`,
+        type1Guess: `${formatType(guessedPokemon.type1)}`,
+        type2Guess: `${formatType(guessedPokemon.type2)}`,
+        evolutionStageGuess: `${guessedPokemon.evolutionStage}`,
+        baseStatGuess: `${guessedPokemon.highestBaseStat}`,
+        generationGuess: `Gen ${guessedPokemon.generation}`,
+        generationComparison: `${generationComparison}`,
+        heightGuess: `${heightComparison} (${guessedPokemon.heightInFeetAndInches})`,
+        heightComparison: `${heightComparison}`,
       };
 
       setGuesses((previousGuesses) => [...previousGuesses, newGuess]);
       setGuessInput("");
-
-      if (isCorrect) {
-        setFeedback(`Correct! It was ${pokemonData.name}.`);
-      } else {
-        setFeedback(
-          `Not quite. Type 1: ${newGuess.type1Comparison}; Type 2: ${newGuess.type2Comparison}; Evolution stage: ${newGuess.evolutionStageComparison}; Can still evolve: ${newGuess.canStillEvolveComparison}; Base stat: ${newGuess.baseStatComparison}; Generation: ${newGuess.generationComparison}; Height: ${newGuess.heightComparison}; Weight: ${newGuess.weightComparison}`,
-        );
-      }
     } catch (error) {
       console.error("Error comparing guess:", error);
-      setFeedback("Something went wrong while checking that guess.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        padding: "2rem",
-        fontFamily: "Arial, sans-serif",
-      }}>
+    <main className="min-h-screen p-8">
       <h1>Pokédle</h1>
       <button
         type="button"
         onClick={() => setShowSecretDetails((current) => !current)}
-        style={{ marginBottom: "1rem" }}>
+        className="mb-4">
         {showSecretDetails ? "Hide secret details" : "Reveal secret details"}
       </button>
       {showSecretDetails && (
-        <div style={{ marginBottom: "1rem" }}>
+        <div className="mb-4">
           <p>
             Types: {pokemonData.type1 ? `${pokemonData.type1}` : "Loading..."}
             {pokemonData.type2 ? ` / ${pokemonData.type2}` : ""}
@@ -273,10 +251,8 @@ export default function Home() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ marginTop: "1.5rem" }}>
-        <label
-          htmlFor="pokemon-guess"
-          style={{ display: "block", marginBottom: "0.5rem" }}>
+      <form onSubmit={handleSubmit} className="mt-6">
+        <label htmlFor="pokemon-guess" className="block mb-2">
           Guess the Pokémon
         </label>
         <input
@@ -286,79 +262,174 @@ export default function Home() {
           onChange={(event) => setGuessInput(event.target.value)}
           placeholder="Start typing a Pokémon name"
           autoComplete="off"
-          style={{ width: "280px", padding: "0.5rem" }}
+          className="w-70 p-2"
         />
         {filteredSuggestions.length > 0 && (
-          <ul
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: "0.25rem 0 0",
-              border: "1px solid #ccc",
-              width: "280px",
-            }}>
+          <ul className="list-none p-0 mt-1 border border-gray-300 w-70">
             {filteredSuggestions.map((name) => (
               <li key={name}>
                 <button
                   type="button"
                   onClick={() => setGuessInput(name)}
-                  style={{
-                    width: "100%",
-                    textAlign: "left",
-                    padding: "0.5rem",
-                    border: "none",
-                    background: "transparent",
-                    cursor: "pointer",
-                  }}>
+                  className="w-full text-left p-2 border-0 bg-transparent cursor-pointer">
                   {name}
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          style={{ marginTop: "0.75rem" }}>
+        <button type="submit" disabled={isSubmitting} className="mt-3">
           {isSubmitting ? "Checking..." : "Submit Guess"}
         </button>
       </form>
 
       {guesses.length > 0 && (
-        <div style={{ marginTop: "1.5rem" }}>
+        <div className="mt-6">
           <h2>Previous guesses</h2>
-          <ul>
-            {guesses.map((guess, index) => (
-              <li
-                key={`${guess.name}-${index}`}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  marginBottom: "0.75rem",
-                  padding: "0.75rem",
-                  borderRadius: "0.5rem",
-                  backgroundColor: guess.isCorrect ? "#068e4a" : "#f84c4c",
-                }}>
-                {guess.imageUrl && (
-                  <img
-                    src={guess.imageUrl}
-                    alt={guess.name}
-                    style={{ width: "40px", height: "40px" }}
-                  />
-                )}
-                <span>
-                  <strong>{guess.name}</strong>: Type 1 {guess.type1Comparison};
-                  Type 2 {guess.type2Comparison}; Evolution stage{" "}
-                  {guess.evolutionStageComparison}; Can still evolve{" "}
-                  {guess.canStillEvolveComparison}; Base stat{" "}
-                  {guess.baseStatComparison}; Generation{" "}
-                  {guess.generationComparison}; Height {guess.heightComparison};
-                  Weight {guess.weightComparison}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-4">
+            {guesses.map((guess, index) => {
+              const cards = [
+                {
+                  label: "Pokemon",
+                  value: guess.imageUrl ? (
+                    <img
+                      src={guess.imageUrl}
+                      alt={guess.name}
+                      className="w-22 h-22"
+                    />
+                  ) : (
+                    "-"
+                  ),
+                  correct: guess.isCorrect,
+                  subtext: guess.name,
+                },
+                {
+                  label: "Type 1",
+                  value: (
+                    <img
+                      src={"/icons/" + guess.type1Guess + ".svg"}
+                      alt={guess.type1Guess}
+                      className="w-22 h-22"
+                    />
+                  ),
+                  correct: guess.type1Correct,
+                  subtext: guess.type1Guess,
+                },
+                {
+                  label: "Type 2",
+                  value:
+                    guess.type2Guess === "none" ? (
+                      <Ban className="w-22 h-22" />
+                    ) : (
+                      <img
+                        src={"/icons/" + guess.type2Guess + ".svg"}
+                        alt={guess.type2Guess}
+                        className="w-22 h-22"
+                      />
+                    ),
+                  correct: guess.type2Correct,
+                  subtext: guess.type2Guess,
+                },
+                {
+                  label: "Evo Stage",
+                  value: guess.evolutionStageCorrect ? (
+                    <CircleCheck className="w-22 h-22" />
+                  ) : (
+                    <CircleX className="w-22 h-22" />
+                  ),
+                  correct: guess.evolutionStageCorrect,
+                  subtext: guess.evolutionStageGuess,
+                },
+                {
+                  label: "Can Evolve",
+                  value: guess.canStillEvolveCorrect ? (
+                    <CircleCheck className="w-22 h-22" />
+                  ) : (
+                    <CircleX className="w-22 h-22" />
+                  ),
+                  correct: guess.canStillEvolveCorrect,
+                  subtext: guess.canStillEvolveGuess,
+                },
+                {
+                  label: "Highest Stat",
+                  value: guess.baseStatCorrect ? (
+                    <CircleCheck className="w-22 h-22" />
+                  ) : (
+                    <CircleX className="w-22 h-22" />
+                  ),
+                  correct: guess.baseStatCorrect,
+                  subtext: guess.baseStatGuess,
+                },
+                {
+                  label: "Generation",
+                  value: guess.generationCorrect ? (
+                    <CircleCheck className="w-22 h-22" />
+                  ) : guess.generationComparison === "higher" ? (
+                    <ArrowBigUp className="w-22 h-22" />
+                  ) : (
+                    <ArrowBigDown className="w-22 h-22" />
+                  ),
+                  correct: guess.generationCorrect,
+                  subtext: guess.generationGuess,
+                },
+                {
+                  label: "Height",
+                  value: guess.heightCorrect ? (
+                    <CircleCheck className="w-22 h-22" />
+                  ) : guess.heightComparison === "taller" ? (
+                    <ArrowBigUp className="w-22 h-22" />
+                  ) : (
+                    <ArrowBigDown className="w-22 h-22" />
+                  ),
+                  correct: guess.heightCorrect,
+                  subtext: guess.heightGuess,
+                },
+                {
+                  label: "Weight",
+                  value: guess.weightCorrect ? (
+                    <CircleCheck className="w-22 h-22" />
+                  ) : guess.weightComparison === "heavier" ? (
+                    <ArrowBigUp className="w-22 h-22" />
+                  ) : (
+                    <ArrowBigDown className="w-22 h-22" />
+                  ),
+                  correct: guess.weightCorrect,
+                  subtext: guess.weightGuess,
+                },
+              ];
+
+              return (
+                <div key={`${guess.name}-${index}`}>
+                  <div className="flex gap-3 overflow-x-auto pb-2">
+                    {cards.map((card) => (
+                      <Card
+                        key={card.label}
+                        className="w-36 shrink-0 flex flex-col justify-start p-2"
+                        style={{
+                          backgroundColor: card.correct ? "#068e4a" : "#f84c4c",
+                          borderColor: card.correct ? "#068e4a" : "#f84c4c",
+                          color: "white",
+                        }}>
+                        <CardContent className="flex flex-col h-fill items-center justify-center text-center gap-1.5">
+                          <strong className="text-xs uppercase">
+                            {card.label}
+                          </strong>
+                          <div className="text-sm leading-relaxed">
+                            {card.value}
+                          </div>
+                          {card.subtext && (
+                            <strong className="text-xs mt-1 uppercase">
+                              {card.subtext}
+                            </strong>
+                          )}
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </main>

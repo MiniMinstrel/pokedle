@@ -1,0 +1,24 @@
+export interface GuessRecord {
+    name: string;
+    isCorrect: boolean;
+    imageUrl: string;
+    type1Correct: boolean;
+    type2Correct: boolean;
+    evolutionStageCorrect: boolean;
+    canStillEvolveCorrect: boolean;
+    baseStatCorrect: boolean;
+    generationCorrect: boolean;
+    heightCorrect: boolean;
+    weightCorrect: boolean;
+    type1Guess: string;
+    type2Guess: string;
+    evolutionStageGuess: string;
+    canStillEvolveGuess: string;
+    baseStatGuess: string;
+    generationGuess: string;
+    generationComparison: string;
+    heightGuess: string;
+    heightComparison: string;
+    weightGuess: string;
+    weightComparison: string;
+};
