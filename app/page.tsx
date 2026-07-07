@@ -343,7 +343,7 @@ export default function Home() {
                   label: "Type 2",
                   value:
                     guess.type2Guess === "none" ? (
-                      <Ban className="w-22 h-22" />
+                      <Ban className="w-18 h-18" />
                     ) : (
                       <img
                         src={"/icons/" + guess.type2Guess + ".svg"}
