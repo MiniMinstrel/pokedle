@@ -10,4 +10,5 @@ export interface PokemonData {
     highestBaseStat: string;
     generation: number;
     imageUrl: string;
+    pokedexEntry: string;
 };

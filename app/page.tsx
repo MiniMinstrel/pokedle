@@ -8,6 +8,7 @@ import { evaluateGuess } from "./lib/evaluateGuess";
 
 import { PreviousGuesses } from "@/components/custom/previous-guesses";
 import { PokemonGuessInput } from "@/components/custom/pokemon-guess-input";
+import { GameSwitcher } from "@/components/custom/game-switcher";
 
 import { fetchPokemonProfile } from "./lib/fetchPokemon";
 
@@ -23,6 +24,7 @@ const initialPokemonData: PokemonData = {
   highestBaseStat: "",
   generation: 0,
   imageUrl: "",
+  pokedexEntry: "",
 };
 
 export default function Home() {
@@ -107,6 +109,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen p-8 max-w-screen flex flex-col justify-start">
+      <GameSwitcher activeGame="pokedle" />
       <h1 className="text-3xl font-bold mb-4">Pokédle</h1>
       <form onSubmit={handleSubmit} className="mt-6">
         <label htmlFor="pokemon-guess" className="block mb-2">

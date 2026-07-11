@@ -40,6 +40,10 @@ export const fetchPokemonProfile = async (
     const heightInFeetAndInches = `${feet}'${inches}"`;
     const weightInPounds = (pokemon.weight / 4.536).toFixed(2);
 
+    let pokedexEntry = species.flavor_text_entries.find(
+        (entry: { language: { name: string } }) => entry.language.name === "en",
+    );
+
     return {
         name: pokemon.name,
         type1: pokemon.types[0]?.type.name ?? null,
@@ -55,5 +59,6 @@ export const fetchPokemonProfile = async (
             pokemon.sprites.other?.showdown?.front_default ||
             pokemon.sprites.front_default ||
             "",
+        pokedexEntry: pokedexEntry ? pokedexEntry.flavor_text : "No entry available.",
     };
 };
